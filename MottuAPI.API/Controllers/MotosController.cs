@@ -1,251 +1,273 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using MottuAPI.Application.DTOs.Moto;
-using MottuAPI.Application.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using MottuAPI.API.DTOs;
+using MottuAPI.API.Helpers;
+using MottuAPI.Domain.Entities;
+using MottuAPI.Infrastructure.Data;
+using MottuAPI.Infrastructure.Repositories.Interfaces;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace MottuAPI.API.Controllers
 {
-    /// <summary>
-    /// API para gerenciamento de motos
-    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
     public class MotosController : ControllerBase
     {
-        private readonly IMotoService _motoService;
-        private readonly ILogger<MotosController> _logger;
+        private readonly IMotoRepository _motoRepository;
+        private readonly ApplicationDbContext _ctx;
 
-        /// <summary>
-        /// Construtor do controller de motos
-        /// </summary>
-        /// <param name="motoService">Serviço de motos</param>
-        /// <param name="logger">Logger</param>
-        public MotosController(IMotoService motoService, ILogger<MotosController> logger)
+        public MotosController(IMotoRepository motoRepository, ApplicationDbContext ctx)
         {
-            _motoService = motoService;
-            _logger = logger;
+            _motoRepository = motoRepository;
+            _ctx = ctx;
         }
 
-        /// <summary>
-        /// Obtém todas as motos cadastradas
-        /// </summary>
-        /// <returns>Lista de motos</returns>
-        /// <response code="200">Retorna a lista de motos</response>
-        /// <response code="500">Erro interno do servidor</response>
+        // GET paginado
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<MotoDto>>> GetAll()
+        [ProducesResponseType(typeof(PagedResult<MotoDto>), 200)]
+        [ProducesResponseType(400)]
+        public async Task<ActionResult<PagedResult<MotoDto>>> GetMotos(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10)
         {
-            try
+            if (page < 1) return BadRequest("O número da página deve ser maior que zero.");
+            if (pageSize < 1 || pageSize > 100) return BadRequest("O tamanho da página deve estar entre 1 e 100.");
+
+            var totalCount = await _motoRepository.CountAsync();
+            var motos = await _motoRepository.GetPagedAsync(page, pageSize);
+
+            var motosDto = motos.Select(m => new MotoDto
             {
-                var motos = await _motoService.GetAllMotosAsync();
-                return Ok(motos);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Erro ao obter todas as motos");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
-            }
+                IdMoto = m.IdMoto,
+                PlacaMoto = m.PlacaMoto,
+                ChassiMoto = m.ChassiMoto,
+                RenavamMoto = m.RenavamMoto,
+                AnoFabricacaoMoto = m.AnoFabricacaoMoto,
+                AnoModeloMoto = m.AnoModeloMoto,
+                CorMoto = m.CorMoto,
+                TipoMoto = m.TipoMoto?.ModeloMoto,
+                StatusAtual = m.StatusMotoAtual?.DescricaoStatus,
+                FilialBase = m.FilialBase?.NomeFilial,
+                UltimaLocalizacaoLatitude = m.UltimaLocalizacaoLatitude,
+                UltimaLocalizacaoLongitude = m.UltimaLocalizacaoLongitude,
+                TimestampUltimaLocalizacao = m.TimestampUltimaLocalizacao,
+                ObservacoesMoto = m.ObservacoesMoto,
+                DataCadastroMoto = m.DataCadastroMoto,
+                Links = HateoasHelper.GenerateLinks(Request, "motos", m.IdMoto)
+            });
+
+            var result = HateoasHelper.CreatePagedResult(motosDto, page, pageSize, totalCount, Request, "motos");
+            return Ok(result);
         }
 
-        /// <summary>
-        /// Obtém uma moto pelo seu ID
-        /// </summary>
-        /// <param name="id">ID da moto</param>
-        /// <returns>Dados da moto</returns>
-        /// <response code="200">Retorna a moto solicitada</response>
-        /// <response code="404">Moto não encontrada</response>
-        /// <response code="500">Erro interno do servidor</response>
+        // GET por ID
         [HttpGet("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<MotoDto>> GetById(int id)
+        [ProducesResponseType(typeof(MotoDto), 200)]
+        [ProducesResponseType(404)]
+        public async Task<ActionResult<MotoDto>> GetMoto(int id)
         {
-            try
-            {
-                var moto = await _motoService.GetMotoByIdAsync(id);
-                if (moto == null)
-                    return NotFound($"Moto com ID {id} não encontrada");
+            var moto = await _motoRepository.GetByIdAsync(id);
+            if (moto == null) return NotFound($"Moto com ID {id} não encontrada.");
 
-                return Ok(moto);
-            }
-            catch (Exception ex)
+            var motoDto = new MotoDto
             {
-                _logger.LogError(ex, $"Erro ao obter moto com ID {id}");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
-            }
+                IdMoto = moto.IdMoto,
+                PlacaMoto = moto.PlacaMoto,
+                ChassiMoto = moto.ChassiMoto,
+                RenavamMoto = moto.RenavamMoto,
+                AnoFabricacaoMoto = moto.AnoFabricacaoMoto,
+                AnoModeloMoto = moto.AnoModeloMoto,
+                CorMoto = moto.CorMoto,
+                TipoMoto = moto.TipoMoto?.ModeloMoto,
+                StatusAtual = moto.StatusMotoAtual?.DescricaoStatus,
+                FilialBase = moto.FilialBase?.NomeFilial,
+                UltimaLocalizacaoLatitude = moto.UltimaLocalizacaoLatitude,
+                UltimaLocalizacaoLongitude = moto.UltimaLocalizacaoLongitude,
+                TimestampUltimaLocalizacao = moto.TimestampUltimaLocalizacao,
+                ObservacoesMoto = moto.ObservacoesMoto,
+                DataCadastroMoto = moto.DataCadastroMoto,
+                Links = HateoasHelper.GenerateLinks(Request, "motos", moto.IdMoto)
+            };
+
+            return Ok(motoDto);
         }
 
-        /// <summary>
-        /// Obtém motos por filial
-        /// </summary>
-        /// <param name="idFilial">ID da filial</param>
-        /// <returns>Lista de motos da filial</returns>
-        /// <response code="200">Retorna a lista de motos da filial</response>
-        /// <response code="500">Erro interno do servidor</response>
-        [HttpGet("filial/{idFilial}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<MotoDto>>> GetByFilial(int idFilial)
+        // GET por placa
+        [HttpGet("placa/{placa}")]
+        [ProducesResponseType(typeof(MotoDto), 200)]
+        [ProducesResponseType(404)]
+        public async Task<ActionResult<MotoDto>> GetMotoByPlaca(string placa)
         {
-            try
+            var moto = await _motoRepository.GetByPlacaAsync(placa);
+            if (moto == null) return NotFound($"Moto com placa {placa} não encontrada.");
+
+            var motoDto = new MotoDto
             {
-                var motos = await _motoService.GetMotosByFilialAsync(idFilial);
-                return Ok(motos);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Erro ao obter motos da filial {idFilial}");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
-            }
+                IdMoto = moto.IdMoto,
+                PlacaMoto = moto.PlacaMoto,
+                ChassiMoto = moto.ChassiMoto,
+                RenavamMoto = moto.RenavamMoto,
+                AnoFabricacaoMoto = moto.AnoFabricacaoMoto,
+                AnoModeloMoto = moto.AnoModeloMoto,
+                CorMoto = moto.CorMoto,
+                TipoMoto = moto.TipoMoto?.ModeloMoto,
+                StatusAtual = moto.StatusMotoAtual?.DescricaoStatus,
+                FilialBase = moto.FilialBase?.NomeFilial,
+                UltimaLocalizacaoLatitude = moto.UltimaLocalizacaoLatitude,
+                UltimaLocalizacaoLongitude = moto.UltimaLocalizacaoLongitude,
+                TimestampUltimaLocalizacao = moto.TimestampUltimaLocalizacao,
+                ObservacoesMoto = moto.ObservacoesMoto,
+                DataCadastroMoto = moto.DataCadastroMoto,
+                Links = HateoasHelper.GenerateLinks(Request, "motos", moto.IdMoto)
+            };
+
+            return Ok(motoDto);
         }
 
-        /// <summary>
-        /// Obtém motos por status
-        /// </summary>
-        /// <param name="idStatus">ID do status</param>
-        /// <returns>Lista de motos com o status especificado</returns>
-        /// <response code="200">Retorna a lista de motos com o status</response>
-        /// <response code="500">Erro interno do servidor</response>
-        [HttpGet("status/{idStatus}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<MotoDto>>> GetByStatus(int idStatus)
-        {
-            try
-            {
-                var motos = await _motoService.GetMotosByStatusAsync(idStatus);
-                return Ok(motos);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Erro ao obter motos com status {idStatus}");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
-            }
-        }
-
-        /// <summary>
-        /// Obtém motos por pátio
-        /// </summary>
-        /// <param name="idPatio">ID do pátio</param>
-        /// <returns>Lista de motos no pátio</returns>
-        /// <response code="200">Retorna a lista de motos no pátio</response>
-        /// <response code="500">Erro interno do servidor</response>
-        [HttpGet("patio/{idPatio}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<MotoDto>>> GetByPatio(int idPatio)
-        {
-            try
-            {
-                var motos = await _motoService.GetMotosByPatioAsync(idPatio);
-                return Ok(motos);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Erro ao obter motos do pátio {idPatio}");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
-            }
-        }
-
-        /// <summary>
-        /// Cadastra uma nova moto
-        /// </summary>
-        /// <param name="motoDto">Dados da moto</param>
-        /// <returns>Moto cadastrada</returns>
-        /// <response code="201">Moto cadastrada com sucesso</response>
-        /// <response code="400">Dados inválidos</response>
-        /// <response code="500">Erro interno do servidor</response>
+        // POST
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<MotoDto>> Create([FromBody] MotoCreateDto motoDto)
+        [ProducesResponseType(typeof(MotoDto), 201)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(409)]
+        [ProducesResponseType(500)]
+        public async Task<ActionResult<MotoDto>> CreateMoto([FromBody] CreateMotoDto dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            // Normaliza placa
+            dto.PlacaMoto = dto.PlacaMoto?.Trim().ToUpperInvariant();
+
+            // Placa duplicada
+            if (await _motoRepository.ExistsByPlacaAsync(dto.PlacaMoto))
+                return Conflict($"Já existe uma moto com a placa {dto.PlacaMoto}.");
 
             try
             {
-                var novaMoto = await _motoService.CreateMotoAsync(motoDto);
-                return CreatedAtAction(nameof(GetById), new { id = novaMoto.IdMoto }, novaMoto);
+                var moto = new Moto
+                {
+                    PlacaMoto = dto.PlacaMoto,
+                    IdTipoMoto = dto.IdTipoMoto,
+                    ChassiMoto = dto.ChassiMoto,
+                    RenavamMoto = dto.RenavamMoto,
+                    AnoFabricacaoMoto = dto.AnoFabricacaoMoto,
+                    AnoModeloMoto = dto.AnoModeloMoto,
+                    CorMoto = dto.CorMoto,
+                    IdFilialBase = dto.IdFilialBase,
+                    IdStatusMotoAtual = dto.IdStatusMotoAtual,
+                    ObservacoesMoto = dto.ObservacoesMoto,
+                    DataCadastroMoto = DateTime.UtcNow
+                };
+
+                var created = await _motoRepository.AddAsync(moto);
+                var full = await _motoRepository.GetByIdAsync(created.IdMoto);
+
+                var motoDto = new MotoDto
+                {
+                    IdMoto = full.IdMoto,
+                    PlacaMoto = full.PlacaMoto,
+                    ChassiMoto = full.ChassiMoto,
+                    RenavamMoto = full.RenavamMoto,
+                    AnoFabricacaoMoto = full.AnoFabricacaoMoto,
+                    AnoModeloMoto = full.AnoModeloMoto,
+                    CorMoto = full.CorMoto,
+                    TipoMoto = full.TipoMoto?.ModeloMoto,
+                    StatusAtual = full.StatusMotoAtual?.DescricaoStatus,
+                    FilialBase = full.FilialBase?.NomeFilial,
+                    UltimaLocalizacaoLatitude = full.UltimaLocalizacaoLatitude,
+                    UltimaLocalizacaoLongitude = full.UltimaLocalizacaoLongitude,
+                    TimestampUltimaLocalizacao = full.TimestampUltimaLocalizacao,
+                    ObservacoesMoto = full.ObservacoesMoto,
+                    DataCadastroMoto = full.DataCadastroMoto,
+                    Links = HateoasHelper.GenerateLinks(Request, "motos", full.IdMoto)
+                };
+
+                return CreatedAtAction(nameof(GetMoto), new { id = motoDto.IdMoto }, motoDto);
             }
-            catch (Exception ex)
+            catch (DbUpdateException ex)
             {
-                _logger.LogError(ex, "Erro ao criar moto");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
+                // Mostra a causa real (FK/constraint) para o app
+                return Problem(
+                    title: "Erro ao salvar moto",
+                    detail: ex.InnerException?.Message ?? ex.Message,
+                    statusCode: StatusCodes.Status500InternalServerError
+                );
             }
         }
 
-        /// <summary>
-        /// Atualiza uma moto existente
-        /// </summary>
-        /// <param name="id">ID da moto</param>
-        /// <param name="motoDto">Dados atualizados da moto</param>
-        /// <returns>Moto atualizada</returns>
-        /// <response code="200">Moto atualizada com sucesso</response>
-        /// <response code="400">Dados inválidos</response>
-        /// <response code="404">Moto não encontrada</response>
-        /// <response code="500">Erro interno do servidor</response>
+        // PUT
         [HttpPut("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<MotoDto>> Update(int id, [FromBody] MotoUpdateDto motoDto)
+        [ProducesResponseType(typeof(MotoDto), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(404)]
+        [ProducesResponseType(409)]
+        public async Task<ActionResult<MotoDto>> UpdateMoto(int id, [FromBody] UpdateMotoDto dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            if (!ModelState.IsValid) return BadRequest(ModelState);
 
-            try
-            {
-                var motoAtualizada = await _motoService.UpdateMotoAsync(id, motoDto);
-                if (motoAtualizada == null)
-                    return NotFound($"Moto com ID {id} não encontrada");
+            var moto = await _motoRepository.GetByIdAsync(id);
+            if (moto == null) return NotFound($"Moto com ID {id} não encontrada.");
 
-                return Ok(motoAtualizada);
-            }
-            catch (Exception ex)
+            if (!string.IsNullOrWhiteSpace(dto.PlacaMoto))
             {
-                _logger.LogError(ex, $"Erro ao atualizar moto com ID {id}");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
+                var novaPlaca = dto.PlacaMoto.Trim().ToUpperInvariant();
+                if (novaPlaca != moto.PlacaMoto && await _motoRepository.ExistsByPlacaAsync(novaPlaca))
+                    return Conflict($"Já existe uma moto com a placa {novaPlaca}.");
+                moto.PlacaMoto = novaPlaca;
             }
+
+            if (dto.IdTipoMoto.HasValue) moto.IdTipoMoto = dto.IdTipoMoto.Value;
+            if (!string.IsNullOrEmpty(dto.ChassiMoto)) moto.ChassiMoto = dto.ChassiMoto;
+            if (!string.IsNullOrEmpty(dto.RenavamMoto)) moto.RenavamMoto = dto.RenavamMoto;
+            if (dto.AnoFabricacaoMoto.HasValue) moto.AnoFabricacaoMoto = dto.AnoFabricacaoMoto;
+            if (dto.AnoModeloMoto.HasValue) moto.AnoModeloMoto = dto.AnoModeloMoto;
+            if (!string.IsNullOrEmpty(dto.CorMoto)) moto.CorMoto = dto.CorMoto;
+            if (dto.IdFilialBase.HasValue) moto.IdFilialBase = dto.IdFilialBase;
+            if (dto.IdStatusMotoAtual.HasValue) moto.IdStatusMotoAtual = dto.IdStatusMotoAtual.Value;
+            if (dto.IdVagaAtual.HasValue) moto.IdVagaAtual = dto.IdVagaAtual;
+            if (!string.IsNullOrEmpty(dto.ObservacoesMoto)) moto.ObservacoesMoto = dto.ObservacoesMoto;
+
+            moto.DataUltimaAtualizacaoMoto = DateTime.UtcNow;
+
+            await _motoRepository.UpdateAsync(moto);
+            var full = await _motoRepository.GetByIdAsync(id);
+
+            var motoDto = new MotoDto
+            {
+                IdMoto = full.IdMoto,
+                PlacaMoto = full.PlacaMoto,
+                ChassiMoto = full.ChassiMoto,
+                RenavamMoto = full.RenavamMoto,
+                AnoFabricacaoMoto = full.AnoFabricacaoMoto,
+                AnoModeloMoto = full.AnoModeloMoto,
+                CorMoto = full.CorMoto,
+                TipoMoto = full.TipoMoto?.ModeloMoto,
+                StatusAtual = full.StatusMotoAtual?.DescricaoStatus,
+                FilialBase = full.FilialBase?.NomeFilial,
+                UltimaLocalizacaoLatitude = full.UltimaLocalizacaoLatitude,
+                UltimaLocalizacaoLongitude = full.UltimaLocalizacaoLongitude,
+                TimestampUltimaLocalizacao = full.TimestampUltimaLocalizacao,
+                ObservacoesMoto = full.ObservacoesMoto,
+                DataCadastroMoto = full.DataCadastroMoto,
+                Links = HateoasHelper.GenerateLinks(Request, "motos", full.IdMoto)
+            };
+
+            return Ok(motoDto);
         }
 
-        /// <summary>
-        /// Remove uma moto
-        /// </summary>
-        /// <param name="id">ID da moto</param>
-        /// <returns>Sem conteúdo</returns>
-        /// <response code="204">Moto removida com sucesso</response>
-        /// <response code="404">Moto não encontrada</response>
-        /// <response code="500">Erro interno do servidor</response>
+        // DELETE
         [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult> Delete(int id)
+        [ProducesResponseType(204)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> DeleteMoto(int id)
         {
-            try
-            {
-                var resultado = await _motoService.DeleteMotoAsync(id);
-                if (!resultado)
-                    return NotFound($"Moto com ID {id} não encontrada");
+            var moto = await _motoRepository.GetByIdAsync(id);
+            if (moto == null) return NotFound($"Moto com ID {id} não encontrada.");
 
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Erro ao excluir moto com ID {id}");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Erro ao processar sua solicitação");
-            }
+            await _motoRepository.DeleteAsync(id);
+            return NoContent();
         }
     }
 }

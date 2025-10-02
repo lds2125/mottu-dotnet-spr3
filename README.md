@@ -1,5 +1,10 @@
 # MottuAPI - Sistema de Mapeamento Inteligente de Pátio
 
+# Integrantes
+Matheus Henrique Germano Reis 
+Luan Dantas dos Santos
+Enzo Dias Alfaia Mendes
+
 ## Descrição do Projeto
 
 O MottuAPI é uma API RESTful desenvolvida em ASP.NET Core 8.0 para o sistema de Mapeamento Inteligente do Pátio e Gestão das Motos da Mottu. Este sistema visa solucionar o problema de controle manual da localização de motos em mais de 100 pátios, automatizando a identificação, localização e monitoramento das motos através de tecnologia de visão computacional e IoT.
@@ -39,36 +44,33 @@ O projeto segue uma arquitetura em camadas, com separação clara de responsabil
 
 ### Passos para Instalação
 
-1. Clone o repositório:
-   ```
-   git clone https://github.com/MatheusReis48/MottuAPI
    ```
 
-2. Navegue até a pasta do projeto
+1. Navegue até a pasta do projeto
 
-3. Restaure os pacotes NuGet:
+2. Restaure os pacotes NuGet:
    ```
    dotnet restore
    ```
 
-4. Configure a string de conexão com o banco de dados Oracle no arquivo `appsettings.json`:
+3. Configure a string de conexão com o banco de dados Oracle no arquivo `appsettings.json`:
    ```json
    "ConnectionStrings": {
      "DefaultConnection": "User Id=seu_usuario;Password=sua_senha;Data Source=seu_servidor:1521/seu_servico;"
    }
    ```
 
-5. Execute as migrations para criar o banco de dados:
+4. Execute as migrations para criar o banco de dados:
    ```
    dotnet ef database update --project MottuAPI.Infrastructure --startup-project MottuAPI.API
    ```
 
-6. Execute o projeto:
+5. Execute o projeto:
    ```
    dotnet run --project MottuAPI.API
    ```
 
-7. Acesse a documentação Swagger em:
+6. Acesse a documentação Swagger em:
    ```
    https://localhost:5038/swagger
    
@@ -213,9 +215,3 @@ GET /api/Motos/patio/2
   }
 ]
 ```
-
-## Considerações Finais
-
-Este projeto foi desenvolvido como parte do curso de Advanced Business Development with .NET, atendendo aos requisitos de implementação de uma API RESTful com ASP.NET Core, integração com banco de dados Oracle via EF Core e documentação OpenAPI.
-
-Para mais detalhes sobre a implementação e uso da API, consulte a documentação Swagger disponível na raiz da aplicação quando em execução.

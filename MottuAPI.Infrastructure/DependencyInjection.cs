@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using MottuAPI.Application.Interfaces;
 using MottuAPI.Application.Services;
 using MottuAPI.Infrastructure.Data;
+using MottuAPI.Infrastructure.Repositories;
+using MottuAPI.Infrastructure.Repositories.Interfaces;
 
 namespace MottuAPI.Infrastructure
 {
@@ -11,13 +13,15 @@ namespace MottuAPI.Infrastructure
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configuração do DbContext com Oracle
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseOracle(
                     configuration.GetConnectionString("DefaultConnection"),
                     b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
 
-            // Registrar serviços
+            services.AddScoped<IMotoRepository, MotoRepository>();
+            services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+            services.AddScoped<IAluguelRepository, AluguelRepository>();
+
             services.AddScoped<IMotoService, MotoService>();
             services.AddScoped<IPatioService, PatioService>();
             services.AddScoped<IUsuarioService, UsuarioService>();

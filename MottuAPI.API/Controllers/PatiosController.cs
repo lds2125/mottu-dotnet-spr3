@@ -9,9 +9,7 @@ using MottuAPI.Application.Interfaces;
 
 namespace MottuAPI.API.Controllers
 {
-    /// <summary>
-    /// API para gerenciamento de pátios
-    /// </summary>
+
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
@@ -20,9 +18,6 @@ namespace MottuAPI.API.Controllers
         private readonly IPatioService _patioService;
         private readonly ILogger<PatiosController> _logger;
 
-        /// <summary>
-        /// Construtor do controller de pátios
-        /// </summary>
         /// <param name="patioService">Serviço de pátios</param>
         /// <param name="logger">Logger</param>
         public PatiosController(IPatioService patioService, ILogger<PatiosController> logger)

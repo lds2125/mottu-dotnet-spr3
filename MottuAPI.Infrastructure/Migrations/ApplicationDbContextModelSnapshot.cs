@@ -17,10 +17,85 @@ namespace MottuAPI.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "8.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             OracleModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("MottuAPI.Domain.Entities.Aluguel", b =>
+                {
+                    b.Property<int>("IdAluguel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("NUMBER(10)")
+                        .HasColumnName("ID_ALUGUEL");
+
+                    OraclePropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdAluguel"));
+
+                    b.Property<DateTime>("DataCadastroAluguel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TIMESTAMP(7)")
+                        .HasColumnName("DATA_CADASTRO_ALUGUEL")
+                        .HasDefaultValueSql("SYSTIMESTAMP");
+
+                    b.Property<DateTime?>("DataDevolucaoReal")
+                        .HasColumnType("TIMESTAMP(7)")
+                        .HasColumnName("DATA_DEVOLUCAO_REAL");
+
+                    b.Property<DateTime>("DataFimAluguel")
+                        .HasColumnType("TIMESTAMP(7)")
+                        .HasColumnName("DATA_FIM_ALUGUEL");
+
+                    b.Property<DateTime>("DataInicioAluguel")
+                        .HasColumnType("TIMESTAMP(7)")
+                        .HasColumnName("DATA_INICIO_ALUGUEL");
+
+                    b.Property<DateTime?>("DataUltimaAtualizacaoAluguel")
+                        .HasColumnType("TIMESTAMP(7)")
+                        .HasColumnName("DATA_ULTIMA_ATUALIZACAO_ALUGUEL");
+
+                    b.Property<int>("IdMoto")
+                        .HasColumnType("NUMBER(10)")
+                        .HasColumnName("ID_MOTO");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("NUMBER(10)")
+                        .HasColumnName("ID_USUARIO");
+
+                    b.Property<string>("ObservacoesAluguel")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("NVARCHAR2(1000)")
+                        .HasColumnName("OBSERVACOES_ALUGUEL");
+
+                    b.Property<string>("StatusAluguel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)")
+                        .HasColumnName("STATUS_ALUGUEL");
+
+                    b.Property<decimal>("ValorDiaria")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("DECIMAL(10,2)")
+                        .HasColumnName("VALOR_DIARIA");
+
+                    b.Property<decimal?>("ValorMulta")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("DECIMAL(10,2)")
+                        .HasColumnName("VALOR_MULTA");
+
+                    b.Property<decimal?>("ValorTotal")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("DECIMAL(10,2)")
+                        .HasColumnName("VALOR_TOTAL");
+
+                    b.HasKey("IdAluguel");
+
+                    b.HasIndex("IdMoto");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("ALUGUEIS", (string)null);
+                });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.AreaPatio", b =>
                 {
@@ -33,8 +108,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("DescricaoArea")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("NVARCHAR2(255)")
+                        .HasMaxLength(250)
+                        .HasColumnType("NVARCHAR2(250)")
                         .HasColumnName("DESCRICAO_AREA");
 
                     b.Property<int>("IdPatio")
@@ -49,9 +124,7 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("TipoArea")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("NVARCHAR2(50)")
-                        .HasColumnName("TIPO_AREA");
+                        .HasColumnType("NVARCHAR2(2000)");
 
                     b.HasKey("IdAreaPatio");
 
@@ -73,16 +146,14 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("DescricaoConfig")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("NVARCHAR2(255)")
+                        .HasMaxLength(500)
+                        .HasColumnType("NVARCHAR2(500)")
                         .HasColumnName("DESCRICAO_CONFIG");
 
                     b.Property<string>("TipoDadoConfig")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("NVARCHAR2(20)")
-                        .HasDefaultValue("TEXTO")
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)")
                         .HasColumnName("TIPO_DADO_CONFIG");
 
                     b.Property<string>("ValorConfig")
@@ -112,14 +183,14 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("CoordenadasDeteccaoImg")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("NVARCHAR2(100)")
-                        .HasColumnName("COORDENADAS_DETECCAO_IMG");
+                        .HasMaxLength(255)
+                        .HasColumnType("NVARCHAR2(255)")
+                        .HasColumnName("COORDS_DETECCAO_IMG");
 
                     b.Property<string>("IdCamera")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("NVARCHAR2(50)")
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)")
                         .HasColumnName("ID_CAMERA");
 
                     b.Property<int?>("IdMotoAssociada")
@@ -148,10 +219,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("StatusProcessamento")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("NVARCHAR2(20)")
-                        .HasDefaultValue("PENDENTE")
+                        .HasMaxLength(30)
+                        .HasColumnType("NVARCHAR2(30)")
                         .HasColumnName("STATUS_PROCESSAMENTO");
 
                     b.Property<DateTime>("TimestampEvento")
@@ -172,7 +241,7 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.HasIndex("IdVagaAssociada");
 
-                    b.ToTable("DADOS_EVENTO_VISAO_COMPUTACIONAL", (string)null);
+                    b.ToTable("DADOS_EVENTOS_VC", (string)null);
                 });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.Filial", b =>
@@ -186,20 +255,20 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("CepFilial")
                         .IsRequired()
-                        .HasMaxLength(9)
-                        .HasColumnType("NVARCHAR2(9)")
+                        .HasMaxLength(10)
+                        .HasColumnType("NVARCHAR2(10)")
                         .HasColumnName("CEP_FILIAL");
 
                     b.Property<string>("CidadeFilial")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("NVARCHAR2(100)")
+                        .HasMaxLength(120)
+                        .HasColumnType("NVARCHAR2(120)")
                         .HasColumnName("CIDADE_FILIAL");
 
                     b.Property<string>("CnpjFilial")
                         .IsRequired()
-                        .HasMaxLength(18)
-                        .HasColumnType("NVARCHAR2(18)")
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)")
                         .HasColumnName("CNPJ_FILIAL");
 
                     b.Property<DateTime>("DataCadastro")
@@ -214,14 +283,14 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("EmailFilial")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("NVARCHAR2(100)")
+                        .HasMaxLength(150)
+                        .HasColumnType("NVARCHAR2(150)")
                         .HasColumnName("EMAIL_FILIAL");
 
                     b.Property<string>("EnderecoFilial")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("NVARCHAR2(255)")
+                        .HasMaxLength(250)
+                        .HasColumnType("NVARCHAR2(250)")
                         .HasColumnName("ENDERECO_FILIAL");
 
                     b.Property<string>("EstadoFilial")
@@ -244,12 +313,6 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.HasKey("IdFilial");
 
-                    b.HasIndex("CnpjFilial")
-                        .IsUnique();
-
-                    b.HasIndex("NomeFilial")
-                        .IsUnique();
-
                     b.ToTable("FILIAIS", (string)null);
                 });
 
@@ -258,7 +321,7 @@ namespace MottuAPI.Infrastructure.Migrations
                     b.Property<int>("IdHistoricoLoc")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("NUMBER(10)")
-                        .HasColumnName("ID_HISTORICO_LOC");
+                        .HasColumnName("ID_HIST_LOCALIZACAO");
 
                     OraclePropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHistoricoLoc"));
 
@@ -285,20 +348,16 @@ namespace MottuAPI.Infrastructure.Migrations
                         .HasColumnName("ID_VAGA_NOVA");
 
                     b.Property<decimal?>("LatitudeRegistro")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("DECIMAL(10,7)")
+                        .HasColumnType("DECIMAL(18, 2)")
                         .HasColumnName("LATITUDE_REGISTRO");
 
                     b.Property<decimal?>("LongitudeRegistro")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("DECIMAL(10,7)")
+                        .HasColumnType("DECIMAL(18, 2)")
                         .HasColumnName("LONGITUDE_REGISTRO");
 
                     b.Property<DateTime>("TimestampRegistro")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7)")
-                        .HasColumnName("TIMESTAMP_REGISTRO")
-                        .HasDefaultValueSql("SYSTIMESTAMP");
+                        .HasColumnName("TIMESTAMP_REGISTRO");
 
                     b.HasKey("IdHistoricoLoc");
 
@@ -310,7 +369,7 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.HasIndex("IdVagaNova");
 
-                    b.ToTable("HISTORICO_LOCALIZACAO_MOTO", (string)null);
+                    b.ToTable("HIST_LOCALIZACAO_MOTO", (string)null);
                 });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.HistoricoStatusMoto", b =>
@@ -318,7 +377,7 @@ namespace MottuAPI.Infrastructure.Migrations
                     b.Property<int>("IdHistoricoStatus")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("NUMBER(10)")
-                        .HasColumnName("ID_HISTORICO_STATUS");
+                        .HasColumnName("ID_HIST_STATUS");
 
                     OraclePropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHistoricoStatus"));
 
@@ -340,15 +399,13 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("MotivoMudanca")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("NVARCHAR2(500)")
+                        .HasMaxLength(250)
+                        .HasColumnType("NVARCHAR2(250)")
                         .HasColumnName("MOTIVO_MUDANCA");
 
                     b.Property<DateTime>("TimestampMudancaStatus")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7)")
-                        .HasColumnName("TIMESTAMP_MUDANCA_STATUS")
-                        .HasDefaultValueSql("SYSTIMESTAMP");
+                        .HasColumnName("TS_MUDANCA_STATUS");
 
                     b.HasKey("IdHistoricoStatus");
 
@@ -360,7 +417,7 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.HasIndex("IdUsuarioResponsavel");
 
-                    b.ToTable("HISTORICO_STATUS_MOTO", (string)null);
+                    b.ToTable("HIST_STATUS_MOTO", (string)null);
                 });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.Moto", b =>
@@ -382,8 +439,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("ChassiMoto")
                         .IsRequired()
-                        .HasMaxLength(17)
-                        .HasColumnType("NVARCHAR2(17)")
+                        .HasMaxLength(30)
+                        .HasColumnType("NVARCHAR2(30)")
                         .HasColumnName("CHASSI_MOTO");
 
                     b.Property<string>("CorMoto")
@@ -426,34 +483,27 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("PlacaMoto")
                         .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("NVARCHAR2(8)")
+                        .HasMaxLength(10)
+                        .HasColumnType("NVARCHAR2(10)")
                         .HasColumnName("PLACA_MOTO");
 
                     b.Property<string>("RenavamMoto")
                         .IsRequired()
-                        .HasMaxLength(11)
-                        .HasColumnType("NVARCHAR2(11)")
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)")
                         .HasColumnName("RENAVAM_MOTO");
 
                     b.Property<DateTime?>("TimestampUltimaLocalizacao")
                         .HasColumnType("TIMESTAMP(7)")
-                        .HasColumnName("TIMESTAMP_ULTIMA_LOCALIZACAO");
+                        .HasColumnName("TS_ULTIMA_LOCALIZACAO");
 
                     b.Property<decimal?>("UltimaLocalizacaoLatitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("DECIMAL(10,7)")
-                        .HasColumnName("ULTIMA_LOCALIZACAO_LATITUDE");
+                        .HasColumnType("DECIMAL(18, 2)");
 
                     b.Property<decimal?>("UltimaLocalizacaoLongitude")
-                        .HasPrecision(10, 7)
-                        .HasColumnType("DECIMAL(10,7)")
-                        .HasColumnName("ULTIMA_LOCALIZACAO_LONGITUDE");
+                        .HasColumnType("DECIMAL(18, 2)");
 
                     b.HasKey("IdMoto");
-
-                    b.HasIndex("ChassiMoto")
-                        .IsUnique();
 
                     b.HasIndex("IdFilialBase");
 
@@ -466,9 +516,6 @@ namespace MottuAPI.Infrastructure.Migrations
                         .HasFilter("\"ID_VAGA_ATUAL\" IS NOT NULL");
 
                     b.HasIndex("PlacaMoto")
-                        .IsUnique();
-
-                    b.HasIndex("RenavamMoto")
                         .IsUnique();
 
                     b.ToTable("MOTOS", (string)null);
@@ -501,7 +548,7 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<decimal?>("DimensoesPatioMetrosQuadrados")
                         .HasColumnType("DECIMAL(18, 2)")
-                        .HasColumnName("DIMENSOES_PATIO_METROS_QUADRADOS");
+                        .HasColumnName("DIMENSOES_PATIO_M2");
 
                     b.Property<int>("IdFilial")
                         .HasColumnType("NUMBER(10)")
@@ -515,8 +562,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("NomePatio")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("NVARCHAR2(100)")
+                        .HasMaxLength(150)
+                        .HasColumnType("NVARCHAR2(150)")
                         .HasColumnName("NOME_PATIO");
 
                     b.HasKey("IdPatio");
@@ -546,9 +593,7 @@ namespace MottuAPI.Infrastructure.Migrations
                         .HasColumnName("NOME_PERMISSAO");
 
                     b.Property<bool>("Permitido")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("BOOLEAN")
-                        .HasDefaultValue(true)
                         .HasColumnName("PERMITIDO");
 
                     b.HasKey("IdPermissaoTipoUsuario");
@@ -570,20 +615,17 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("CorIndicativaStatus")
                         .IsRequired()
-                        .HasMaxLength(7)
-                        .HasColumnType("NVARCHAR2(7)")
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)")
                         .HasColumnName("COR_INDICATIVA_STATUS");
 
                     b.Property<string>("DescricaoStatus")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("NVARCHAR2(50)")
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)")
                         .HasColumnName("DESCRICAO_STATUS");
 
                     b.HasKey("IdStatusMoto");
-
-                    b.HasIndex("DescricaoStatus")
-                        .IsUnique();
 
                     b.ToTable("STATUS_MOTO_CATALOGO", (string)null);
                 });
@@ -609,8 +651,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("MarcaMoto")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("NVARCHAR2(50)")
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)")
                         .HasColumnName("MARCA_MOTO");
 
                     b.Property<string>("ModeloMoto")
@@ -627,10 +669,7 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.HasKey("IdTipoMoto");
 
-                    b.HasIndex("ModeloMoto")
-                        .IsUnique();
-
-                    b.ToTable("TIPOS_MOTO", (string)null);
+                    b.ToTable("TIPOS_MOTOS", (string)null);
                 });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.TipoUsuario", b =>
@@ -644,22 +683,19 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("DescricaoTipoUsuario")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("NVARCHAR2(255)")
+                        .HasMaxLength(250)
+                        .HasColumnType("NVARCHAR2(250)")
                         .HasColumnName("DESCRICAO_TIPO_USUARIO");
 
                     b.Property<string>("NomeTipoUsuario")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("NVARCHAR2(50)")
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)")
                         .HasColumnName("NOME_TIPO_USUARIO");
 
                     b.HasKey("IdTipoUsuario");
 
-                    b.HasIndex("NomeTipoUsuario")
-                        .IsUnique();
-
-                    b.ToTable("TIPOS_USUARIO", (string)null);
+                    b.ToTable("TIPOS_USUARIOS", (string)null);
                 });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.Usuario", b =>
@@ -683,8 +719,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("EmailUsuario")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("NVARCHAR2(100)")
+                        .HasMaxLength(150)
+                        .HasColumnType("NVARCHAR2(150)")
                         .HasColumnName("EMAIL_USUARIO");
 
                     b.Property<int?>("IdFilialAssociada")
@@ -697,8 +733,8 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("LoginUsuario")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("NVARCHAR2(50)")
+                        .HasMaxLength(80)
+                        .HasColumnType("NVARCHAR2(80)")
                         .HasColumnName("LOGIN_USUARIO");
 
                     b.Property<string>("NomeCompletoUsuario")
@@ -709,16 +745,14 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("SenhaHashUsuario")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("NVARCHAR2(255)")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)")
                         .HasColumnName("SENHA_HASH_USUARIO");
 
                     b.Property<string>("StatusUsuario")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(10)
-                        .HasColumnType("NVARCHAR2(10)")
-                        .HasDefaultValue("ATIVO")
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)")
                         .HasColumnName("STATUS_USUARIO");
 
                     b.Property<string>("TelefoneUsuario")
@@ -729,15 +763,11 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.HasKey("IdUsuario");
 
-                    b.HasIndex("EmailUsuario")
-                        .IsUnique();
+                    b.HasIndex("EmailUsuario");
 
                     b.HasIndex("IdFilialAssociada");
 
                     b.HasIndex("IdTipoUsuario");
-
-                    b.HasIndex("LoginUsuario")
-                        .IsUnique();
 
                     b.ToTable("USUARIOS", (string)null);
                 });
@@ -753,21 +783,21 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("CodigoVaga")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("NVARCHAR2(20)")
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)")
                         .HasColumnName("CODIGO_VAGA");
 
                     b.Property<decimal?>("CoordenadaXPatio")
                         .HasColumnType("DECIMAL(18, 2)")
-                        .HasColumnName("COORDENADA_X_PATIO");
+                        .HasColumnName("COORD_X_PATIO");
 
                     b.Property<decimal?>("CoordenadaYPatio")
                         .HasColumnType("DECIMAL(18, 2)")
-                        .HasColumnName("COORDENADA_Y_PATIO");
+                        .HasColumnName("COORD_Y_PATIO");
 
                     b.Property<decimal?>("CoordenadaZPatio")
                         .HasColumnType("DECIMAL(18, 2)")
-                        .HasColumnName("COORDENADA_Z_PATIO");
+                        .HasColumnName("COORD_Z_PATIO");
 
                     b.Property<int>("IdAreaPatio")
                         .HasColumnType("NUMBER(10)")
@@ -780,18 +810,14 @@ namespace MottuAPI.Infrastructure.Migrations
 
                     b.Property<string>("StatusVaga")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("NVARCHAR2(20)")
-                        .HasDefaultValue("LIVRE")
+                        .HasMaxLength(30)
+                        .HasColumnType("NVARCHAR2(30)")
                         .HasColumnName("STATUS_VAGA");
 
                     b.Property<string>("TipoVaga")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(50)
                         .HasColumnType("NVARCHAR2(50)")
-                        .HasDefaultValue("NORMAL")
                         .HasColumnName("TIPO_VAGA");
 
                     b.HasKey("IdVaga");
@@ -800,6 +826,27 @@ namespace MottuAPI.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("VAGAS", (string)null);
+                });
+
+            modelBuilder.Entity("MottuAPI.Domain.Entities.Aluguel", b =>
+                {
+                    b.HasOne("MottuAPI.Domain.Entities.Moto", "Moto")
+                        .WithMany()
+                        .HasForeignKey("IdMoto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ALUGUEL_MOTO");
+
+                    b.HasOne("MottuAPI.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_ALUGUEL_USUARIO");
+
+                    b.Navigation("Moto");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("MottuAPI.Domain.Entities.AreaPatio", b =>
@@ -848,25 +895,25 @@ namespace MottuAPI.Infrastructure.Migrations
                         .HasForeignKey("IdMoto")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_HIST_LOC_MOTO");
+                        .HasConstraintName("FK_HLOC_MOTO");
 
                     b.HasOne("MottuAPI.Domain.Entities.Usuario", "UsuarioRegistro")
                         .WithMany("HistoricoLocalizacaoMotos")
                         .HasForeignKey("IdUsuarioRegistro")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_HIST_LOC_USUARIO");
+                        .HasConstraintName("FK_HLOC_USUARIO");
 
                     b.HasOne("MottuAPI.Domain.Entities.Vaga", "VagaAnterior")
                         .WithMany("HistoricoLocalizacaoMotosAnteriores")
                         .HasForeignKey("IdVagaAnterior")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_HIST_LOC_VAGA_ANT");
+                        .HasConstraintName("FK_HLOC_VAGA_ANT");
 
                     b.HasOne("MottuAPI.Domain.Entities.Vaga", "VagaNova")
                         .WithMany("HistoricoLocalizacaoMotosNovas")
                         .HasForeignKey("IdVagaNova")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_HIST_LOC_VAGA_NOVA");
+                        .HasConstraintName("FK_HLOC_VAGA_NOV");
 
                     b.Navigation("Moto");
 
@@ -884,26 +931,26 @@ namespace MottuAPI.Infrastructure.Migrations
                         .HasForeignKey("IdMoto")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_HIST_STATUS_MOTO");
+                        .HasConstraintName("FK_HSTATUS_MOTO");
 
                     b.HasOne("MottuAPI.Domain.Entities.StatusMotoCatalogo", "StatusAnterior")
                         .WithMany("HistoricoStatusMotosAnteriores")
                         .HasForeignKey("IdStatusAnterior")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_HIST_STATUS_ANT");
+                        .HasConstraintName("FK_HSTATUS_ANT");
 
                     b.HasOne("MottuAPI.Domain.Entities.StatusMotoCatalogo", "StatusNovo")
                         .WithMany("HistoricoStatusMotosNovos")
                         .HasForeignKey("IdStatusNovo")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_HIST_STATUS_NOVO");
+                        .HasConstraintName("FK_HSTATUS_NOVO");
 
                     b.HasOne("MottuAPI.Domain.Entities.Usuario", "UsuarioResponsavel")
                         .WithMany("HistoricoStatusMotos")
                         .HasForeignKey("IdUsuarioResponsavel")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_HIST_STATUS_USUARIO");
+                        .HasConstraintName("FK_HSTATUS_USUARIO");
 
                     b.Navigation("Moto");
 
@@ -920,27 +967,27 @@ namespace MottuAPI.Infrastructure.Migrations
                         .WithMany("Motos")
                         .HasForeignKey("IdFilialBase")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_MOTOS_FILIAL_BASE");
+                        .HasConstraintName("FK_MOTO_FILIAL");
 
                     b.HasOne("MottuAPI.Domain.Entities.StatusMotoCatalogo", "StatusMotoAtual")
                         .WithMany("Motos")
                         .HasForeignKey("IdStatusMotoAtual")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_MOTOS_STATUS_ATUAL");
+                        .HasConstraintName("FK_MOTO_STATUS_ATUAL");
 
                     b.HasOne("MottuAPI.Domain.Entities.TipoMoto", "TipoMoto")
                         .WithMany("Motos")
                         .HasForeignKey("IdTipoMoto")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_MOTOS_TIPO");
+                        .HasConstraintName("FK_MOTO_TIPO");
 
                     b.HasOne("MottuAPI.Domain.Entities.Vaga", "VagaAtual")
                         .WithOne("Moto")
                         .HasForeignKey("MottuAPI.Domain.Entities.Moto", "IdVagaAtual")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("FK_MOTOS_VAGA_ATUAL");
+                        .HasConstraintName("FK_MOTO_VAGA_ATUAL");
 
                     b.Navigation("FilialBase");
 
@@ -970,7 +1017,7 @@ namespace MottuAPI.Infrastructure.Migrations
                         .HasForeignKey("IdTipoUsuario")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("FK_PERM_TIPO_USUARIO_TIPO");
+                        .HasConstraintName("FK_PERMISSAO_TIPO_USUARIO");
 
                     b.Navigation("TipoUsuario");
                 });

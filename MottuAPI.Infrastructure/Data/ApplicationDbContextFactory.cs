@@ -11,7 +11,7 @@ namespace MottuAPI.Infrastructure
     {
         public ApplicationDbContext CreateDbContext(string[] args)
         {
-            // Configuração para uso com migrations
+
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json")
